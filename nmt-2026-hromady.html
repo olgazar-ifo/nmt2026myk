@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>НМТ-2026: Миколаївщина за громадами і предметами</title>
+<style>
+:root{
+  --bg:#faf9f6;--panel:#fff;--fg:#1f1e1c;--muted:#6b6862;--line:#e4e1da;
+  --accent:#2f6f9f;--bad:#c2453a;--ok:#2e7d4f;--ref:#8a857c;--soft:#eef3f7;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#24231f;--fg:#ecebe6;--muted:#a19d94;--line:#3a3833;--accent:#6aa8d6;--bad:#e2685c;--ok:#5fbf85;--ref:#8f8a80;--soft:#25303a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,34px);line-height:1.2;margin:0 0 10px}
+h2{font-size:19px;margin:38px 0 6px}
+.lead{font-size:17px;max-width:75ch;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;max-width:80ch;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 4px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.lbl{font-size:13px;color:var(--muted)}
+.big{font-family:var(--serif);font-size:36px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding-top:6px;font-variant-numeric:tabular-nums}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{text-align:right;white-space:nowrap}
+.bad{color:var(--bad)}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+.toggle button{font:inherit;font-size:13px;border:0;background:var(--panel);color:var(--fg);padding:6px 12px;cursor:pointer}
+.toggle button+button{border-left:1px solid var(--line)}
+.toggle button[aria-pressed=true]{background:var(--soft);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+select,input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+input[type=search]{min-width:220px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
+.chart text.v{fill:var(--fg);font-variant-numeric:tabular-nums}
+.chart .rowhit:hover{fill:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;max-width:290px;z-index:4;display:none;line-height:1.45}
+.tip b{display:block;margin-bottom:2px;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin:4px 0 8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tw{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+thead th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+thead th.sorted{color:var(--fg)}
+thead th.sorted::after{content:" ▾"}
+thead th.sorted.asc::after{content:" ▴"}
+tbody tr:hover td{background:var(--soft)}
+tbody tr{cursor:pointer}
+tfoot td{font-weight:600;background:var(--soft)}
+tfoot tr.off td{color:var(--muted)}
+.find{padding-left:1.2em;max-width:80ch}
+.find li{margin:6px 0}
+.detail{margin-top:14px}
+.detail .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.bars3 .b{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.bars3 .track{position:relative;height:14px;background:var(--soft);border-radius:3px}
+.bars3 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.bars3 .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ref)}
+details{margin-top:36px;font-size:13px;color:var(--muted);max-width:85ch}
+details summary{cursor:pointer;color:var(--fg)}
+.note{font-size:12px;color:var(--muted)}
+@media print{.tabs,.controls,.toggle{display:none}section[hidden]{display:block}.tw{max-height:none;overflow:visible}section{break-before:page}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>НМТ-2026: результати випускників Миколаївщини за громадами і предметами</h1>
+<p class="lead" id="lead"></p>
+<p class="sub">Випускники 2026 року закладів загальної середньої освіти, підпорядкованих 52 територіальним громадам, які з’явилися на НМТ. Обласні заклади (зокрема фахові коледжі та ПТО), заклади МОН, МОЗ, Управління культури ОДА та приватні заклади не враховано; для порівняння наведено офіційний показник по області з усіма закладами.</p>
+
+<nav class="tabs" role="tablist">
+<button role="tab" data-tab="overview" aria-selected="true">Загальна картина</button>
+<button role="tab" data-tab="gaps" aria-selected="false">Розриви</button>
+<button role="tab" data-tab="hromadas" aria-selected="false">Громади</button>
+<button role="tab" data-tab="table" aria-selected="false">Таблиця</button>
+<button role="tab" data-tab="findings" aria-selected="false">Висновки</button>
+</nav>
+
+<section id="overview">
+<h2>Заклади громад разом</h2>
+<p class="sub">Середній бал — за шкалою 100–200 серед тих, хто подолав поріг. У дужках — офіційний показник по області (усі заклади) та по Україні (усі учасники НМТ-2026).</p>
+<div class="grid" id="tiles"></div>
+</section>
+
+<section id="gaps" hidden>
+<h2>Де розрив найбільший</h2>
+<p class="sub">Частка випускників, які не подолали поріг, за групами закладів громад. Наведіть на смугу, щоб побачити всі предмети.</p>
+<div class="toggle" id="gap-subj"></div>
+<div class="chart" id="gap-chart"></div>
+</section>
+
+<section id="hromadas" hidden>
+<h2>Громади: порівняння за обраним показником</h2>
+<p class="sub">Найслабші результати — вгорі. Натисніть на громаду, щоб відкрити її картку.</p>
+<div class="controls">
+<select id="sel-metric" aria-label="Показник"></select>
+<select id="sel-district" aria-label="Район"></select>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--bad)"></i>гірше за середнє по закладах ТГ</span><span><i class="sw" style="background:var(--accent)"></i>на рівні або краще</span><span><i class="sw" style="background:var(--accent);opacity:.4"></i>менше 20 учасників — показник нестійкий</span><span><i class="sw" style="background:var(--ref)"></i>середнє по закладах ТГ</span></div>
+<div class="chart" id="hrom-chart"></div>
+<div class="detail" id="detail"></div>
+</section>
+
+<section id="table" hidden>
+<h2>Усі громади</h2>
+<p class="sub">Натисніть на заголовок стовпця, щоб упорядкувати; на рядок — щоб відкрити картку громади. Червоним — 20% і більше тих, хто не подолав поріг з математики.</p>
+<div class="controls">
+<input type="search" id="q" placeholder="Пошук громади…" aria-label="Пошук громади">
+<select id="sel-district2" aria-label="Район"></select>
+</div>
+<div class="tw"><table id="tbl"><thead><tr></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<section id="findings" hidden>
+<h2>На що звернути увагу</h2>
+<ul class="find" id="find"></ul>
+</section>
+
+<details><summary>Як пораховано</summary>
+<p>Джерело — файл індивідуальних результатів НМТ-2026 випускників закладів освіти 2026 року Миколаївської області (українська мова, історія України, математика). Учнів, які не з’явилися на тестування і не мають балів з жодного предмета, вилучено.</p>
+<p>Громаду визначено за органом управління закладу освіти, а не за місцем проживання учня. «Середній % виконання» — тестовий бал, поділений на максимум (українська — 45, історія — 54, математика — 32), усереднений за трьома предметами з урахуванням тих, хто не подолав поріг.</p>
+<p>Рядок «Миколаївська область — офіційно» пораховано з того самого файлу для всіх випускників 2026 року незалежно від підпорядкування закладу; він збігається з офіційною статистикою УЦОЯО по області. Показники України — за звітом УЦОЯО про НМТ-2026 серед усіх учасників (включно з випускниками минулих років), тому порівняння з ними орієнтовне.</p>
+</details>
+<p class="note">Сформовано 27.11.2026.</p>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const H = [{"group": "Новобузька міська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 66, "ukr_mean": 150.0, "hist_mean": 147.6, "math_mean": 138.5, "ukr_fail": 1.5, "hist_fail": 1.5, "math_fail": 18.2, "any_fail": 19.7, "ukr_fail_n": 1, "hist_fail_n": 1, "math_fail_n": 12, "any_fail_n": 13, "ukr_hi": 4.5, "hist_hi": 9.1, "math_hi": 1.5, "ukr_pct": 53.6, "hist_pct": 49.5, "math_pct": 36.5, "pct_all": 46.5}, {"group": "Миколаївська міська ТГ", "kind": "ТГ", "district": "м.Миколаїв", "n": 1465, "ukr_mean": 148.7, "hist_mean": 145.0, "math_mean": 137.8, "ukr_fail": 1.0, "hist_fail": 0.3, "math_fail": 7.2, "any_fail": 8.1, "ukr_fail_n": 15, "hist_fail_n": 5, "math_fail_n": 105, "any_fail_n": 119, "ukr_hi": 4.3, "hist_hi": 4.0, "math_hi": 2.9, "ukr_pct": 52.3, "hist_pct": 46.6, "math_pct": 39.2, "pct_all": 46.0}, {"group": "Первомайська міська ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 226, "ukr_mean": 149.4, "hist_mean": 143.4, "math_mean": 136.2, "ukr_fail": 0.9, "hist_fail": 0.0, "math_fail": 6.2, "any_fail": 6.6, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 14, "any_fail_n": 15, "ukr_hi": 4.9, "hist_hi": 3.1, "math_hi": 2.2, "ukr_pct": 53.1, "hist_pct": 44.8, "math_pct": 37.6, "pct_all": 45.2}, {"group": "Південноукраїнська міська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 284, "ukr_mean": 146.7, "hist_mean": 141.3, "math_mean": 136.9, "ukr_fail": 1.4, "hist_fail": 0.0, "math_fail": 8.8, "any_fail": 9.5, "ukr_fail_n": 4, "hist_fail_n": 0, "math_fail_n": 25, "any_fail_n": 27, "ukr_hi": 2.5, "hist_hi": 1.4, "math_hi": 0.7, "ukr_pct": 49.2, "hist_pct": 42.0, "math_pct": 37.5, "pct_all": 42.9}, {"group": "Вознесенська міська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 232, "ukr_mean": 143.4, "hist_mean": 141.3, "math_mean": 134.5, "ukr_fail": 0.9, "hist_fail": 0.4, "math_fail": 12.1, "any_fail": 12.9, "ukr_fail_n": 2, "hist_fail_n": 1, "math_fail_n": 28, "any_fail_n": 30, "ukr_hi": 1.3, "hist_hi": 0.4, "math_hi": 2.6, "ukr_pct": 47.2, "hist_pct": 42.3, "math_pct": 34.4, "pct_all": 41.3}, {"group": "Мішково-Погорілівська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 15, "ukr_mean": 140.7, "hist_mean": 144.1, "math_mean": 130.5, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 13.3, "any_fail": 13.3, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 2, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 43.3, "hist_pct": 44.1, "math_pct": 30.8, "pct_all": 39.4}, {"group": "Горохівська сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 9, "ukr_mean": 140.2, "hist_mean": 144.8, "math_mean": 125.0, "ukr_fail": 0.0, "hist_fail": 11.1, "math_fail": 11.1, "any_fail": 22.2, "ukr_fail_n": 0, "hist_fail_n": 1, "math_fail_n": 1, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 11.1, "math_hi": 0.0, "ukr_pct": 43.5, "hist_pct": 43.6, "math_pct": 28.1, "pct_all": 38.4}, {"group": "Доманівська селищна ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 68, "ukr_mean": 141.9, "hist_mean": 139.3, "math_mean": 130.1, "ukr_fail": 2.9, "hist_fail": 1.5, "math_fail": 17.6, "any_fail": 19.1, "ukr_fail_n": 2, "hist_fail_n": 1, "math_fail_n": 12, "any_fail_n": 13, "ukr_hi": 2.9, "hist_hi": 0.0, "math_hi": 2.9, "ukr_pct": 44.0, "hist_pct": 40.2, "math_pct": 30.3, "pct_all": 38.2}, {"group": "Єланецька селищна ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 55, "ukr_mean": 140.3, "hist_mean": 140.1, "math_mean": 128.5, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 16.4, "any_fail": 16.4, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 9, "any_fail_n": 9, "ukr_hi": 1.8, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 44.7, "hist_pct": 40.8, "math_pct": 27.6, "pct_all": 37.7}, {"group": "Братська селищна ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 43, "ukr_mean": 141.3, "hist_mean": 137.0, "math_mean": 131.1, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 18.6, "any_fail": 18.6, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 8, "any_fail_n": 8, "ukr_hi": 0.0, "hist_hi": 2.3, "math_hi": 2.3, "ukr_pct": 44.0, "hist_pct": 38.5, "math_pct": 30.4, "pct_all": 37.6}, {"group": "Кривоозерська селищна ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 93, "ukr_mean": 141.6, "hist_mean": 137.5, "math_mean": 128.4, "ukr_fail": 2.2, "hist_fail": 0.0, "math_fail": 14.0, "any_fail": 16.1, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 13, "any_fail_n": 15, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 43.1, "hist_pct": 39.7, "math_pct": 28.8, "pct_all": 37.2}, {"group": "Степівська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 28, "ukr_mean": 141.3, "hist_mean": 137.7, "math_mean": 127.7, "ukr_fail": 0.0, "hist_fail": 3.6, "math_fail": 10.7, "any_fail": 14.3, "ukr_fail_n": 0, "hist_fail_n": 1, "math_fail_n": 3, "any_fail_n": 4, "ukr_hi": 0.0, "hist_hi": 3.6, "math_hi": 3.6, "ukr_pct": 43.3, "hist_pct": 37.4, "math_pct": 30.4, "pct_all": 37.0}, {"group": "Веснянська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 41, "ukr_mean": 141.2, "hist_mean": 138.7, "math_mean": 127.6, "ukr_fail": 7.3, "hist_fail": 0.0, "math_fail": 12.2, "any_fail": 17.1, "ukr_fail_n": 3, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 7, "ukr_hi": 2.4, "hist_hi": 2.4, "math_hi": 2.4, "ukr_pct": 41.5, "hist_pct": 39.6, "math_pct": 29.1, "pct_all": 36.7}, {"group": "Шевченківська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 35, "ukr_mean": 140.3, "hist_mean": 140.7, "math_mean": 123.5, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 14.3, "any_fail": 14.3, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 5, "ukr_hi": 2.9, "hist_hi": 5.7, "math_hi": 0.0, "ukr_pct": 43.5, "hist_pct": 41.1, "math_pct": 25.5, "pct_all": 36.7}, {"group": "Олександрівська селищна ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 36, "ukr_mean": 140.1, "hist_mean": 139.3, "math_mean": 128.3, "ukr_fail": 2.8, "hist_fail": 0.0, "math_fail": 19.4, "any_fail": 19.4, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 7, "any_fail_n": 7, "ukr_hi": 2.8, "hist_hi": 5.6, "math_hi": 0.0, "ukr_pct": 41.7, "hist_pct": 39.9, "math_pct": 27.7, "pct_all": 36.4}, {"group": "Новоодеська міська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 85, "ukr_mean": 140.3, "hist_mean": 135.0, "math_mean": 129.6, "ukr_fail": 1.2, "hist_fail": 1.2, "math_fail": 11.8, "any_fail": 12.9, "ukr_fail_n": 1, "hist_fail_n": 1, "math_fail_n": 10, "any_fail_n": 11, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 42.5, "hist_pct": 36.0, "math_pct": 30.7, "pct_all": 36.4}, {"group": "Казанківська селищна ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 27, "ukr_mean": 140.8, "hist_mean": 137.9, "math_mean": 126.7, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 18.5, "any_fail": 18.5, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 5, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 41.2, "hist_pct": 39.6, "math_pct": 28.0, "pct_all": 36.3}, {"group": "Баштанська міська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 126, "ukr_mean": 136.9, "hist_mean": 139.6, "math_mean": 128.9, "ukr_fail": 2.4, "hist_fail": 0.8, "math_fail": 15.9, "any_fail": 18.3, "ukr_fail_n": 3, "hist_fail_n": 1, "math_fail_n": 20, "any_fail_n": 23, "ukr_hi": 2.4, "hist_hi": 1.6, "math_hi": 1.6, "ukr_pct": 39.3, "hist_pct": 40.3, "math_pct": 28.9, "pct_all": 36.2}, {"group": "Благодатненська сільська ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 33, "ukr_mean": 139.0, "hist_mean": 141.0, "math_mean": 124.6, "ukr_fail": 3.0, "hist_fail": 0.0, "math_fail": 15.2, "any_fail": 18.2, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 6, "ukr_hi": 3.0, "hist_hi": 6.1, "math_hi": 0.0, "ukr_pct": 39.9, "hist_pct": 40.9, "math_pct": 27.3, "pct_all": 36.0}, {"group": "Березнегуватська селищна ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 58, "ukr_mean": 139.2, "hist_mean": 138.2, "math_mean": 127.5, "ukr_fail": 3.4, "hist_fail": 0.0, "math_fail": 12.1, "any_fail": 13.8, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 7, "any_fail_n": 8, "ukr_hi": 1.7, "hist_hi": 1.7, "math_hi": 1.7, "ukr_pct": 40.1, "hist_pct": 39.0, "math_pct": 28.8, "pct_all": 36.0}, {"group": "Арбузинська селищна ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 44, "ukr_mean": 139.5, "hist_mean": 138.4, "math_mean": 125.1, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 20.5, "any_fail": 20.5, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 9, "any_fail_n": 9, "ukr_hi": 4.5, "hist_hi": 2.3, "math_hi": 2.3, "ukr_pct": 42.1, "hist_pct": 39.0, "math_pct": 26.5, "pct_all": 35.8}, {"group": "Врадіївська селищна ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 78, "ukr_mean": 139.6, "hist_mean": 137.6, "math_mean": 126.2, "ukr_fail": 3.8, "hist_fail": 0.0, "math_fail": 14.1, "any_fail": 17.9, "ukr_fail_n": 3, "hist_fail_n": 0, "math_fail_n": 11, "any_fail_n": 14, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 41.5, "hist_pct": 38.5, "math_pct": 27.0, "pct_all": 35.7}, {"group": "Березанська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 75, "ukr_mean": 137.8, "hist_mean": 139.9, "math_mean": 126.1, "ukr_fail": 12.0, "hist_fail": 1.3, "math_fail": 18.7, "any_fail": 28.0, "ukr_fail_n": 9, "hist_fail_n": 1, "math_fail_n": 14, "any_fail_n": 21, "ukr_hi": 0.0, "hist_hi": 2.7, "math_hi": 0.0, "ukr_pct": 36.6, "hist_pct": 41.9, "math_pct": 26.5, "pct_all": 35.0}, {"group": "Снігурівська міська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 51, "ukr_mean": 137.1, "hist_mean": 137.9, "math_mean": 124.6, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 15.7, "any_fail": 15.7, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 8, "any_fail_n": 8, "ukr_hi": 3.9, "hist_hi": 5.9, "math_hi": 0.0, "ukr_pct": 39.1, "hist_pct": 39.0, "math_pct": 26.5, "pct_all": 34.9}, {"group": "Мостівська сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 13, "ukr_mean": 135.0, "hist_mean": 136.8, "math_mean": 122.8, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 7.7, "any_fail": 7.7, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 1, "any_fail_n": 1, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 38.1, "hist_pct": 39.3, "math_pct": 26.2, "pct_all": 34.5}, {"group": "Воскресенська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 74, "ukr_mean": 136.4, "hist_mean": 136.9, "math_mean": 125.3, "ukr_fail": 4.1, "hist_fail": 0.0, "math_fail": 10.8, "any_fail": 13.5, "ukr_fail_n": 3, "hist_fail_n": 0, "math_fail_n": 8, "any_fail_n": 10, "ukr_hi": 1.4, "hist_hi": 2.7, "math_hi": 1.4, "ukr_pct": 37.3, "hist_pct": 38.3, "math_pct": 27.8, "pct_all": 34.5}, {"group": "Ольшанська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 44, "ukr_mean": 139.6, "hist_mean": 135.6, "math_mean": 124.9, "ukr_fail": 4.5, "hist_fail": 0.0, "math_fail": 6.8, "any_fail": 9.1, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 3, "any_fail_n": 4, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 40.5, "hist_pct": 35.1, "math_pct": 27.4, "pct_all": 34.4}, {"group": "Радісносадівська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 21, "ukr_mean": 137.6, "hist_mean": 135.0, "math_mean": 127.1, "ukr_fail": 4.8, "hist_fail": 0.0, "math_fail": 4.8, "any_fail": 9.5, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 1, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 36.8, "hist_pct": 35.1, "math_pct": 29.6, "pct_all": 33.8}, {"group": "Костянтинівська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 47, "ukr_mean": 135.5, "hist_mean": 135.8, "math_mean": 129.4, "ukr_fail": 0.0, "hist_fail": 2.1, "math_fail": 14.9, "any_fail": 14.9, "ukr_fail_n": 0, "hist_fail_n": 1, "math_fail_n": 7, "any_fail_n": 7, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 37.4, "hist_pct": 35.7, "math_pct": 28.0, "pct_all": 33.7}, {"group": "Коблівська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 51, "ukr_mean": 137.7, "hist_mean": 133.8, "math_mean": 125.4, "ukr_fail": 3.9, "hist_fail": 0.0, "math_fail": 15.7, "any_fail": 19.6, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 8, "any_fail_n": 10, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 39.0, "hist_pct": 34.9, "math_pct": 26.3, "pct_all": 33.4}, {"group": "Інгульська сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 36, "ukr_mean": 136.9, "hist_mean": 131.7, "math_mean": 122.3, "ukr_fail": 2.8, "hist_fail": 0.0, "math_fail": 8.3, "any_fail": 11.1, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 3, "any_fail_n": 4, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 2.8, "ukr_pct": 37.5, "hist_pct": 34.1, "math_pct": 26.5, "pct_all": 32.7}, {"group": "Очаківська міська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 67, "ukr_mean": 137.5, "hist_mean": 133.8, "math_mean": 123.6, "ukr_fail": 1.5, "hist_fail": 1.5, "math_fail": 23.9, "any_fail": 26.9, "ukr_fail_n": 1, "hist_fail_n": 1, "math_fail_n": 16, "any_fail_n": 18, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 39.4, "hist_pct": 34.7, "math_pct": 23.8, "pct_all": 32.6}, {"group": "Прибужанівська сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 27, "ukr_mean": 135.3, "hist_mean": 135.7, "math_mean": 120.8, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 18.5, "any_fail": 18.5, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 5, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 39.7, "hist_pct": 35.7, "math_pct": 22.0, "pct_all": 32.4}, {"group": "Вільнозапорізька сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 14, "ukr_mean": 130.9, "hist_mean": 134.9, "math_mean": 128.6, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 14.3, "any_fail": 14.3, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 2, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 34.3, "hist_pct": 33.6, "math_pct": 27.2, "pct_all": 31.7}, {"group": "Бузька сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 14, "ukr_mean": 133.5, "hist_mean": 132.3, "math_mean": 128.8, "ukr_fail": 7.1, "hist_fail": 0.0, "math_fail": 21.4, "any_fail": 28.6, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 3, "any_fail_n": 4, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 35.1, "hist_pct": 32.7, "math_pct": 27.2, "pct_all": 31.7}, {"group": "Куцурубська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 26, "ukr_mean": 133.8, "hist_mean": 134.6, "math_mean": 125.0, "ukr_fail": 7.7, "hist_fail": 0.0, "math_fail": 19.2, "any_fail": 26.9, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 7, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 33.2, "hist_pct": 35.0, "math_pct": 26.4, "pct_all": 31.5}, {"group": "Галицинівська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 21, "ukr_mean": 134.2, "hist_mean": 136.7, "math_mean": 116.4, "ukr_fail": 4.8, "hist_fail": 0.0, "math_fail": 9.5, "any_fail": 9.5, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 2, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 36.2, "hist_pct": 36.5, "math_pct": 21.7, "pct_all": 31.5}, {"group": "Широківська селищна ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 10, "ukr_mean": 130.2, "hist_mean": 129.3, "math_mean": 122.9, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 0.0, "any_fail": 0.0, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 0, "any_fail_n": 0, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 34.2, "hist_pct": 33.1, "math_pct": 26.6, "pct_all": 31.3}, {"group": "Мигіївська сільська ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 37, "ukr_mean": 134.3, "hist_mean": 133.6, "math_mean": 122.2, "ukr_fail": 0.0, "hist_fail": 2.7, "math_fail": 32.4, "any_fail": 32.4, "ukr_fail_n": 0, "hist_fail_n": 1, "math_fail_n": 12, "any_fail_n": 12, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 37.8, "hist_pct": 33.4, "math_pct": 22.0, "pct_all": 31.1}, {"group": "Веселинівська селищна ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 103, "ukr_mean": 133.3, "hist_mean": 134.3, "math_mean": 121.1, "ukr_fail": 4.9, "hist_fail": 1.0, "math_fail": 18.4, "any_fail": 21.4, "ukr_fail_n": 5, "hist_fail_n": 1, "math_fail_n": 19, "any_fail_n": 22, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 34.7, "hist_pct": 34.8, "math_pct": 23.2, "pct_all": 30.9}, {"group": "Володимирівська сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 5, "ukr_mean": 139.2, "hist_mean": 131.2, "math_mean": 120.5, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 20.0, "any_fail": 20.0, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 1, "any_fail_n": 1, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 40.4, "hist_pct": 30.7, "math_pct": 21.2, "pct_all": 30.8}, {"group": "Сухоєланецька сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 10, "ukr_mean": 131.2, "hist_mean": 135.2, "math_mean": 117.6, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 20.0, "any_fail": 20.0, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 2, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 34.7, "hist_pct": 34.6, "math_pct": 22.8, "pct_all": 30.7}, {"group": "Чорноморська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 39, "ukr_mean": 135.6, "hist_mean": 133.7, "math_mean": 118.7, "ukr_fail": 7.7, "hist_fail": 0.0, "math_fail": 17.9, "any_fail": 20.5, "ukr_fail_n": 3, "hist_fail_n": 0, "math_fail_n": 7, "any_fail_n": 8, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 35.3, "hist_pct": 33.5, "math_pct": 21.8, "pct_all": 30.2}, {"group": "Заводська селищна ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 20, "ukr_mean": 132.5, "hist_mean": 135.5, "math_mean": 121.1, "ukr_fail": 5.0, "hist_fail": 0.0, "math_fail": 25.0, "any_fail": 30.0, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 6, "ukr_hi": 0.0, "hist_hi": 5.0, "math_hi": 5.0, "ukr_pct": 32.6, "hist_pct": 34.9, "math_pct": 22.8, "pct_all": 30.1}, {"group": "Привільненська сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 12, "ukr_mean": 124.4, "hist_mean": 135.1, "math_mean": 125.5, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 16.7, "any_fail": 16.7, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 2, "any_fail_n": 2, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 28.9, "hist_pct": 34.7, "math_pct": 26.3, "pct_all": 30.0}, {"group": "Нечаянська сільська ТГ", "kind": "ТГ", "district": "Миколаївський район", "n": 11, "ukr_mean": 137.5, "hist_mean": 128.3, "math_mean": 118.8, "ukr_fail": 9.1, "hist_fail": 0.0, "math_fail": 27.3, "any_fail": 27.3, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 3, "any_fail_n": 3, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 35.6, "hist_pct": 29.8, "math_pct": 22.7, "pct_all": 29.4}, {"group": "Синюхино-Брідська сільська ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 16, "ukr_mean": 132.1, "hist_mean": 132.4, "math_mean": 116.9, "ukr_fail": 0.0, "hist_fail": 0.0, "math_fail": 31.2, "any_fail": 31.2, "ukr_fail_n": 0, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 5, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 34.7, "hist_pct": 31.4, "math_pct": 19.1, "pct_all": 28.4}, {"group": "Прибузька сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 29, "ukr_mean": 127.3, "hist_mean": 131.9, "math_mean": 121.4, "ukr_fail": 10.3, "hist_fail": 3.4, "math_fail": 31.0, "any_fail": 37.9, "ukr_fail_n": 3, "hist_fail_n": 1, "math_fail_n": 9, "any_fail_n": 11, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 30.6, "hist_pct": 32.9, "math_pct": 21.4, "pct_all": 28.3}, {"group": "Кам'яномостівська селищна ТГ", "kind": "ТГ", "district": "Первомайський район", "n": 15, "ukr_mean": 129.9, "hist_mean": 131.0, "math_mean": 117.4, "ukr_fail": 6.7, "hist_fail": 0.0, "math_fail": 20.0, "any_fail": 20.0, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 3, "any_fail_n": 3, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 30.8, "hist_pct": 31.1, "math_pct": 20.8, "pct_all": 27.6}, {"group": "Дорошівська сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 18, "ukr_mean": 131.8, "hist_mean": 131.2, "math_mean": 118.6, "ukr_fail": 11.1, "hist_fail": 0.0, "math_fail": 33.3, "any_fail": 38.9, "ukr_fail_n": 2, "hist_fail_n": 0, "math_fail_n": 6, "any_fail_n": 7, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 33.2, "hist_pct": 30.1, "math_pct": 19.3, "pct_all": 27.5}, {"group": "Новомар'ївська сільська ТГ", "kind": "ТГ", "district": "Вознесенський район", "n": 12, "ukr_mean": 134.5, "hist_mean": 126.0, "math_mean": 124.6, "ukr_fail": 8.3, "hist_fail": 0.0, "math_fail": 41.7, "any_fail": 41.7, "ukr_fail_n": 1, "hist_fail_n": 0, "math_fail_n": 5, "any_fail_n": 5, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 33.9, "hist_pct": 28.4, "math_pct": 20.1, "pct_all": 27.4}, {"group": "Софіївська сільська ТГ", "kind": "ТГ", "district": "Баштанський район", "n": 14, "ukr_mean": 122.7, "hist_mean": 128.0, "math_mean": 122.8, "ukr_fail": 21.4, "hist_fail": 0.0, "math_fail": 42.9, "any_fail": 57.1, "ukr_fail_n": 3, "hist_fail_n": 0, "math_fail_n": 6, "any_fail_n": 8, "ukr_hi": 0.0, "hist_hi": 0.0, "math_hi": 0.0, "ukr_pct": 25.7, "hist_pct": 29.9, "math_pct": 19.6, "pct_all": 25.1}];
+const S = [{"segment": "Область — заклади ТГ", "n": 4079, "ukr_mean": 143.4, "ukr_fail": 2.1, "ukr_fail_n": 85, "ukr_hi": 2.5, "ukr_pct": 46.0, "hist_mean": 140.8, "hist_fail": 0.4, "hist_fail_n": 18, "hist_hi": 2.4, "hist_pct": 41.9, "math_mean": 132.4, "math_fail": 11.9, "math_fail_n": 487, "math_hi": 1.7, "math_pct": 33.1, "any_fail": 13.5, "any_fail_n": 552, "pct_all": 40.3}, {"segment": "4 найбільші міські ТГ", "n": 2207, "ukr_mean": 147.9, "ukr_fail": 1.0, "ukr_fail_n": 23, "ukr_hi": 3.8, "ukr_pct": 51.4, "hist_mean": 144.0, "hist_fail": 0.3, "hist_fail_n": 6, "hist_hi": 3.2, "hist_pct": 45.4, "math_mean": 137.2, "math_fail": 7.8, "math_fail_n": 172, "math_hi": 2.5, "math_pct": 38.3, "any_fail": 8.7, "any_fail_n": 191, "pct_all": 45.1}, {"segment": "Інші 48 ТГ", "n": 1872, "ukr_mean": 137.9, "ukr_fail": 3.3, "ukr_fail_n": 62, "ukr_hi": 1.0, "ukr_pct": 39.6, "hist_mean": 136.9, "hist_fail": 0.6, "hist_fail_n": 12, "hist_hi": 1.5, "hist_pct": 37.8, "math_mean": 126.1, "math_fail": 16.8, "math_fail_n": 315, "math_hi": 0.7, "math_pct": 27.0, "any_fail": 19.3, "any_fail_n": 361, "pct_all": 34.8}, {"segment": "Заклади в містах", "n": 2582, "ukr_mean": 146.8, "ukr_fail": 1.1, "ukr_fail_n": 29, "ukr_hi": 3.5, "ukr_pct": 50.1, "hist_mean": 143.3, "hist_fail": 0.3, "hist_fail_n": 9, "hist_hi": 3.1, "hist_pct": 44.6, "math_mean": 136.1, "math_fail": 9.1, "math_fail_n": 236, "math_hi": 2.2, "math_pct": 37.0, "any_fail": 10.1, "any_fail_n": 261, "pct_all": 43.9}, {"segment": "Заклади в селищах і селах", "n": 1497, "ukr_mean": 137.4, "ukr_fail": 3.7, "ukr_fail_n": 56, "ukr_hi": 0.9, "ukr_pct": 38.9, "hist_mean": 136.4, "hist_fail": 0.6, "hist_fail_n": 9, "hist_hi": 1.1, "hist_pct": 37.2, "math_mean": 125.3, "math_fail": 16.8, "math_fail_n": 251, "math_hi": 0.7, "math_pct": 26.4, "any_fail": 19.4, "any_fail_n": 291, "pct_all": 34.2}, {"segment": "Ліцеї", "n": 3901, "ukr_mean": 143.7, "ukr_fail": 1.9, "ukr_fail_n": 75, "ukr_hi": 2.6, "ukr_pct": 46.5, "hist_mean": 141.0, "hist_fail": 0.4, "hist_fail_n": 17, "hist_hi": 2.5, "hist_pct": 42.2, "math_mean": 132.7, "math_fail": 11.7, "math_fail_n": 456, "math_hi": 1.7, "math_pct": 33.5, "any_fail": 13.2, "any_fail_n": 515, "pct_all": 40.7}, {"segment": "Інші типи закладів (СЗШ, НВК, гімназії)", "n": 178, "ukr_mean": 135.6, "ukr_fail": 5.6, "ukr_fail_n": 10, "ukr_hi": 0.6, "ukr_pct": 36.1, "hist_mean": 135.1, "hist_fail": 0.6, "hist_fail_n": 1, "hist_hi": 1.1, "hist_pct": 35.2, "math_mean": 124.0, "math_fail": 17.4, "math_fail_n": 31, "math_hi": 0.0, "math_pct": 25.3, "any_fail": 20.8, "any_fail_n": 37, "pct_all": 32.2}, {"segment": "Миколаївська область — офіційно (усі заклади)", "n": 5714, "ukr_mean": 141.3, "ukr_fail": 2.3, "ukr_fail_n": 133, "ukr_hi": 2.0, "ukr_pct": 43.5, "hist_mean": 139.4, "hist_fail": 0.5, "hist_fail_n": 31, "hist_hi": 1.9, "hist_pct": 40.3, "math_mean": 130.2, "math_fail": 13.6, "math_fail_n": 777, "math_hi": 1.2, "math_pct": 30.9, "any_fail": 15.5, "any_fail_n": 883, "pct_all": 38.2}];
+const NAT = [{"indicator": "math_fail", "value": 12.1, "label": "Не подолали поріг з математики, % (усі учасники НМТ-2026)"}, {"indicator": "ukr_fail", "value": 1.9, "label": "Не подолали поріг з української мови, %"}, {"indicator": "hist_fail", "value": 0.4, "label": "Не подолали поріг з історії України, %"}, {"indicator": "math_mean", "value": 131.9, "label": "Середній бал з математики (100–200)"}];
+
+const f1 = v => (v == null || isNaN(v)) ? '—' : (+v).toFixed(1).replace('.', ',');
+const fi = v => (v == null || isNaN(v)) ? '—' : Math.round(+v).toLocaleString('uk-UA');
+const nat = Object.fromEntries(NAT.map(r => [r.indicator, +r.value]));
+const TG = S[0], OFF = S.find(r => r.segment.includes('офіційно'));
+const BIG4 = S[1], REST = S[2];
+const SUBJ = {ukr: 'Українська мова', hist: 'Історія України', math: 'Математика'};
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) { if (k === 'class') e.className = a[k]; else if (k === 'style') e.style.cssText = a[k]; else e.setAttribute(k, a[k]); } kids.flat().forEach(c => e.append(c instanceof Node ? c : document.createTextNode(c))); return e; };
+const svgEl = (t, a = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const tip = document.getElementById('tip');
+function showTip(ev, lines) {
+  tip.replaceChildren(...lines.map((s, i) => el(i ? 'div' : 'b', {}, s)));
+  tip.style.display = 'block';
+  const x = Math.min(ev.pageX + 14, window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px'; tip.style.top = (ev.pageY + 14) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+
+/* lead */
+document.getElementById('lead').textContent =
+  `Найслабше місце — математика: поріг не подолали ${f1(TG.math_fail)}% випускників закладів громад (${fi(TG.math_fail_n)} учнів; офіційно по області з усіма закладами — ${f1(OFF.math_fail)}%, в Україні — ${f1(nat.math_fail)}%). У 48 громадах поза чотирма найбільшими містами частка тих, хто не подолав поріг з математики, — ${f1(REST.math_fail)}%, у Миколаївській, Первомайській, Південноукраїнській і Вознесенській міських громадах — ${f1(BIG4.math_fail)}%.`;
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== b.dataset.tab);
+  try { history.replaceState(null, '', '#' + b.dataset.tab); } catch (e) { /* у вбудованому перегляді адресу змінити не можна */ }
+  redraw();
+}));
+try { if (location.hash) { const b = document.querySelector(`.tabs button[data-tab="${location.hash.slice(1)}"]`); if (b) b.click(); } } catch (e) {}
+
+/* tiles */
+(function () {
+  const g = document.getElementById('tiles');
+  for (const k of ['ukr', 'hist', 'math']) {
+    g.append(el('div', {class: 'card'},
+      el('div', {class: 'lbl'}, SUBJ[k] + ' · середній бал'),
+      el('div', {class: 'big'}, f1(TG[k + '_mean'])),
+      el('div', {class: 'row'}, el('span', {}, 'Не подолали поріг'), el('span', {class: k === 'math' ? 'bad' : ''}, `${f1(TG[k + '_fail'])}% · ${fi(TG[k + '_fail_n'])} учнів`)),
+      el('div', {class: 'row'}, el('span', {}, 'Офіційно по області'), el('span', {}, `${f1(OFF[k + '_fail'])}% · ${fi(OFF[k + '_fail_n'])} учнів`)),
+      el('div', {class: 'row'}, el('span', {}, 'Україна'), el('span', {}, `${f1(nat[k + '_fail'])}%`)),
+      el('div', {class: 'row'}, el('span', {}, '180 балів і більше'), el('span', {}, `${f1(TG[k + '_hi'])}%`))
+    ));
+  }
+  g.append(el('div', {class: 'card'},
+    el('div', {class: 'lbl'}, 'Не подолали поріг хоча б з одного предмета'),
+    el('div', {class: 'big'}, f1(TG.any_fail) + '%'),
+    el('div', {class: 'row'}, el('span', {}, 'Учнів'), el('span', {}, fi(TG.any_fail_n))),
+    el('div', {class: 'row'}, el('span', {}, 'Офіційно по області'), el('span', {}, `${f1(OFF.any_fail)}% · ${fi(OFF.any_fail_n)} учнів`)),
+    el('div', {class: 'row'}, el('span', {}, '4 найбільші міські ТГ'), el('span', {}, `${f1(BIG4.any_fail)}%`)),
+    el('div', {class: 'row'}, el('span', {}, 'Інші 48 ТГ'), el('span', {}, `${f1(REST.any_fail)}%`))
+  ));
+  g.append(el('div', {class: 'card'},
+    el('div', {class: 'lbl'}, 'Учасників (заклади громад)'),
+    el('div', {class: 'big'}, fi(TG.n)),
+    el('div', {class: 'row'}, el('span', {}, 'Усього по області'), el('span', {}, fi(OFF.n))),
+    el('div', {class: 'row'}, el('span', {}, 'Громад'), el('span', {}, fi(H.length))),
+    el('div', {class: 'row'}, el('span', {}, 'Громад з <20 учасниками'), el('span', {}, fi(H.filter(r => r.n < 20).length)))
+  ));
+})();
+
+/* horizontal bar chart */
+function hbar(host, rows, o) {
+  host.replaceChildren();
+  const W = Math.max(300, host.clientWidth);
+  const svg = svgEl('svg', {role: 'img', 'aria-label': o.aria});
+  host.append(svg);
+  let lw = 0;
+  const probe = svgEl('text'); svg.append(probe);
+  rows.forEach(d => { probe.textContent = d.label; lw = Math.max(lw, probe.getComputedTextLength()); });
+  probe.remove();
+  const stacked = lw > W * 0.42, bh = 14, refs = (o.refs || []).filter(r => !isNaN(r.v));
+  const top = 6 + refs.length * 15, rowH = stacked ? 38 : 22, left = stacked ? 0 : lw + 12, right = 70;
+  const Ht = top + rows.length * rowH + 4;
+  svg.setAttribute('height', Ht); svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`);
+  const maxV = Math.max(...rows.map(d => d.v), ...refs.map(r => r.v), 1) * 1.04;
+  const x = v => left + (W - right - left) * (v / maxV);
+  rows.forEach((d, i) => {
+    const g = svgEl('g', {transform: `translate(0,${top + i * rowH})`});
+    const hit = svgEl('rect', {x: 0, y: -2, width: W, height: rowH, fill: 'transparent', class: 'rowhit'});
+    const t = svgEl('text', {x: 0, y: stacked ? 12 : bh / 2 + 4}); t.textContent = d.label;
+    const by = stacked ? 18 : 0;
+    const b = svgEl('rect', {x: left, y: by, height: bh, rx: 2, width: Math.max(0, x(d.v || 0) - left)});
+    b.style.fill = d.bad ? 'var(--bad)' : 'var(--accent)'; if (d.dim) b.style.opacity = .4;
+    const v = svgEl('text', {x: x(d.v || 0) + 5, y: by + bh / 2 + 4, class: 'v'}); v.textContent = o.fmt(d);
+    g.append(hit, t, b, v);
+    g.addEventListener('mousemove', ev => showTip(ev, o.tip(d)));
+    g.addEventListener('mouseleave', hideTip);
+    if (o.click) { g.style.cursor = 'pointer'; g.addEventListener('click', () => o.click(d)); }
+    svg.append(g);
+  });
+  refs.forEach((r, i) => {
+    const rx = x(r.v);
+    const ln = svgEl('line', {x1: rx, x2: rx, y1: 6 + i * 15 + 4, y2: Ht}); ln.style.cssText = 'stroke:var(--ref);stroke-dasharray:3 3;stroke-width:1.2';
+    const t = svgEl('text', {y: 6 + i * 15 + 2}); t.textContent = `${r.label} ${f1(r.v)}`;
+    svg.append(ln, t);
+    const tw = t.getComputedTextLength();
+    t.setAttribute('x', Math.min(Math.max(rx - tw / 2, left), W - tw));
+  });
+}
+
+/* gaps */
+let gapSubj = 'math';
+(function () {
+  const t = document.getElementById('gap-subj');
+  for (const [k, l] of [['math', 'Математика'], ['ukr', 'Українська мова'], ['hist', 'Історія України'], ['any', 'Хоча б 1 предмет']]) {
+    const b = el('button', {'aria-pressed': k === gapSubj}, l);
+    b.addEventListener('click', () => { gapSubj = k; t.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawGaps(); });
+    t.append(b);
+  }
+})();
+function drawGaps() {
+  const host = document.getElementById('gap-chart');
+  if (host.closest('section').hidden) return;
+  const k = gapSubj + '_fail', reg = +TG[k];
+  const rows = S.slice(1).filter(r => r !== OFF).map(r => ({label: r.segment, v: +r[k], n: +r[k + '_n'], bad: +r[k] > reg, r}));
+  hbar(host, rows, {
+    aria: 'Частка тих, хто не подолав поріг, за групами закладів',
+    fmt: d => `${f1(d.v)}% (${fi(d.n)})`,
+    refs: [{v: reg, label: 'Заклади ТГ'}, {v: +OFF[k], label: 'Область офіційно'}, ...(nat[k] != null ? [{v: nat[k], label: 'Україна'}] : [])],
+    tip: d => [d.r.segment, `Учасників: ${fi(d.r.n)}`,
+      `Не подолали поріг: укр ${f1(d.r.ukr_fail)}% (${fi(d.r.ukr_fail_n)}) · іст ${f1(d.r.hist_fail)}% (${fi(d.r.hist_fail_n)}) · мат ${f1(d.r.math_fail)}% (${fi(d.r.math_fail_n)})`,
+      `Хоча б 1 предмет: ${f1(d.r.any_fail)}% (${fi(d.r.any_fail_n)} учнів)`,
+      `Середній бал: укр ${f1(d.r.ukr_mean)} · іст ${f1(d.r.hist_mean)} · мат ${f1(d.r.math_mean)}`]
+  });
+}
+
+/* hromadas */
+const METRICS = {
+  pct_all: {l: 'Середній % виконання (3 предмети)', hi: true},
+  math_fail: {l: 'Не подолали поріг з математики, %', hi: false, n: 'math_fail_n'},
+  ukr_fail: {l: 'Не подолали поріг з української мови, %', hi: false, n: 'ukr_fail_n'},
+  hist_fail: {l: 'Не подолали поріг з історії України, %', hi: false, n: 'hist_fail_n'},
+  any_fail: {l: 'Не подолали поріг хоча б з одного предмета, %', hi: false, n: 'any_fail_n'},
+  math_fail_n: {l: 'Не подолали поріг з математики, учнів', hi: false, int: true},
+  ukr_mean: {l: 'Середній бал: українська мова', hi: true},
+  hist_mean: {l: 'Середній бал: історія України', hi: true},
+  math_mean: {l: 'Середній бал: математика', hi: true}
+};
+const DISTRICTS = [...new Set(H.map(r => r.district))].sort((a, b) => a.localeCompare(b, 'uk'));
+const state = {metric: 'pct_all', district: '', sort: 'pct_all', dir: -1, q: '', sel: null};
+const selM = document.getElementById('sel-metric');
+for (const k in METRICS) selM.append(new Option(METRICS[k].l, k));
+for (const id of ['sel-district', 'sel-district2']) {
+  const s = document.getElementById(id);
+  s.append(new Option('Усі райони', ''), ...DISTRICTS.map(d => new Option(d === 'м.Миколаїв' ? 'м. Миколаїв' : d, d)));
+  s.addEventListener('change', () => { state.district = s.value; document.querySelectorAll('#sel-district,#sel-district2').forEach(x => x.value = s.value); redraw(); });
+}
+selM.addEventListener('change', () => { state.metric = selM.value; drawHrom(); });
+
+function tipRow(r) {
+  return [r.group, `${r.district} · учасників: ${fi(r.n)}`,
+    `Середній бал: укр ${f1(r.ukr_mean)} · іст ${f1(r.hist_mean)} · мат ${f1(r.math_mean)}`,
+    `Не подолали поріг: укр ${f1(r.ukr_fail)}% (${fi(r.ukr_fail_n)}) · іст ${f1(r.hist_fail)}% (${fi(r.hist_fail_n)}) · мат ${f1(r.math_fail)}% (${fi(r.math_fail_n)})`,
+    `Хоча б 1 предмет: ${f1(r.any_fail)}% (${fi(r.any_fail_n)} учнів) · % виконання: ${f1(r.pct_all)}`];
+}
+function drawHrom() {
+  const host = document.getElementById('hrom-chart');
+  if (host.closest('section').hidden) return;
+  const m = state.metric, M = METRICS[m];
+  const reg = M.int ? NaN : +TG[m];
+  const rows = H.filter(r => !state.district || r.district === state.district).map(r => ({
+    label: r.group.replace(' ТГ', ''), v: +r[m], dim: r.n < 20,
+    bad: M.int ? +r.math_fail > +TG.math_fail : (M.hi ? +r[m] < reg : +r[m] > reg), r
+  })).sort((a, b) => M.hi ? a.v - b.v : b.v - a.v);
+  hbar(host, rows, {
+    aria: 'Громади за показником: ' + M.l,
+    fmt: d => M.int ? fi(d.v) : (M.n ? `${f1(d.v)}% (${fi(d.r[M.n])})` : f1(d.v)),
+    refs: M.int ? [] : [{v: reg, label: 'Заклади ТГ'}],
+    tip: d => tipRow(d.r),
+    click: d => openDetail(d.r)
+  });
+  drawDetail();
+}
+
+function openDetail(r) {
+  state.sel = r.group;
+  document.querySelector('.tabs button[data-tab="hromadas"]').click();
+  drawDetail();
+  document.getElementById('detail').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function drawDetail() {
+  const host = document.getElementById('detail');
+  const r = H.find(x => x.group === state.sel);
+  if (!r) { host.replaceChildren(); return; }
+  const rank = [...H].sort((a, b) => b.pct_all - a.pct_all).findIndex(x => x === r) + 1;
+  const bars = el('div', {class: 'bars3'});
+  for (const k of ['ukr', 'hist', 'math']) {
+    const v = +r[k + '_fail'], ref = +TG[k + '_fail'], mx = Math.max(25, v, ref) * 1.05;
+    const track = el('div', {class: 'track'}, el('div', {class: 'fill', style: `width:${v / mx * 100}%;background:${v > ref ? 'var(--bad)' : 'var(--accent)'}`}), el('div', {class: 'mark', style: `left:${ref / mx * 100}%`, title: 'Заклади ТГ: ' + f1(ref) + '%'}));
+    bars.append(el('div', {class: 'b'}, el('span', {}, SUBJ[k]), track, el('span', {}, `${f1(v)}% (${fi(r[k + '_fail_n'])})`)));
+  }
+  host.replaceChildren(el('div', {class: 'card'},
+    el('div', {style: 'display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap'},
+      el('h2', {style: 'margin:0'}, r.group),
+      el('button', {style: 'font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:4px 10px;cursor:pointer', id: 'close-detail'}, 'Закрити')),
+    el('div', {class: 'lbl'}, `${r.district} · ${fi(r.n)} учасників · ${rank}-е місце з ${H.length} за середнім % виконання` + (r.n < 20 ? ' · мала кількість учасників, показники нестійкі' : '')),
+    el('div', {class: 'grid'},
+      ...['ukr', 'hist', 'math'].map(k => el('div', {class: 'card'}, el('div', {class: 'lbl'}, SUBJ[k] + ' · середній бал'), el('div', {class: 'big'}, f1(r[k + '_mean'])), el('div', {class: 'row'}, el('span', {}, 'Заклади ТГ'), el('span', {}, f1(TG[k + '_mean']))))),
+      el('div', {class: 'card'}, el('div', {class: 'lbl'}, 'Хоча б 1 предмет не подолано'), el('div', {class: 'big'}, f1(r.any_fail) + '%'), el('div', {class: 'row'}, el('span', {}, 'Учнів'), el('span', {}, fi(r.any_fail_n))), el('div', {class: 'row'}, el('span', {}, 'Заклади ТГ'), el('span', {}, f1(TG.any_fail) + '%')))
+    ),
+    el('h2', {style: 'font-size:15px;margin:18px 0 4px'}, 'Не подолали поріг (риска — середнє по закладах ТГ)'),
+    bars
+  ));
+  document.getElementById('close-detail').addEventListener('click', () => { state.sel = null; drawDetail(); });
+}
+
+/* table */
+const COLS = [['group', 'Громада'], ['district', 'Район'], ['n', 'Учасників'], ['ukr_mean', 'Укр. бал'], ['hist_mean', 'Іст. бал'], ['math_mean', 'Мат. бал'],
+  ['ukr_fail', 'Укр. ✗, %'], ['ukr_fail_n', 'Укр. ✗, учнів'], ['hist_fail', 'Іст. ✗, %'], ['hist_fail_n', 'Іст. ✗, учнів'], ['math_fail', 'Мат. ✗, %'], ['math_fail_n', 'Мат. ✗, учнів'],
+  ['any_fail', 'Хоча б 1 ✗, %'], ['any_fail_n', 'Хоча б 1 ✗, учнів'], ['pct_all', '% виконання']];
+const isInt = c => c === 'n' || c.endsWith('_n');
+(function () {
+  const tr = document.querySelector('#tbl thead tr');
+  for (const [c, l] of COLS) {
+    const th = el('th', {'data-c': c}, l);
+    th.addEventListener('click', () => {
+      if (state.sort === c) state.dir = -state.dir; else { state.sort = c; state.dir = (c === 'group' || c === 'district') ? 1 : -1; }
+      drawTable();
+    });
+    tr.append(th);
+  }
+  const tf = document.querySelector('#tbl tfoot');
+  for (const [r, lab, cls] of [[TG, 'Разом: заклади ТГ', ''], [OFF, 'Миколаївська область — офіційно (усі заклади)', 'off']]) {
+    tf.append(el('tr', {class: cls}, ...COLS.map(([c]) => el('td', {}, c === 'group' ? lab : c === 'district' ? '' : (isInt(c) ? fi(r[c]) : f1(r[c]))))));
+  }
+  document.getElementById('q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); drawTable(); });
+})();
+function drawTable() {
+  document.querySelectorAll('#tbl thead th').forEach(th => { th.classList.toggle('sorted', th.dataset.c === state.sort); th.classList.toggle('asc', th.dataset.c === state.sort && state.dir > 0); });
+  const rows = H.filter(r => (!state.district || r.district === state.district) && (!state.q || r.group.toLowerCase().includes(state.q)));
+  const s = state.sort;
+  rows.sort((a, b) => (s === 'group' || s === 'district') ? state.dir * String(a[s]).localeCompare(String(b[s]), 'uk') : state.dir * (a[s] - b[s]));
+  document.querySelector('#tbl tbody').replaceChildren(...rows.map(r => {
+    const tr = el('tr', {}, ...COLS.map(([c]) => el('td', {class: c === 'math_fail' && r.math_fail >= 20 ? 'bad' : ''}, c === 'group' || c === 'district' ? r[c] : (isInt(c) ? fi(r[c]) : f1(r[c])))));
+    tr.addEventListener('mousemove', ev => showTip(ev, tipRow(r)));
+    tr.addEventListener('mouseleave', hideTip);
+    tr.addEventListener('click', () => { hideTip(); openDetail(r); });
+    return tr;
+  }));
+}
+
+/* findings */
+(function () {
+  const weak = H.filter(r => r.math_fail >= 20).sort((a, b) => b.math_fail - a.math_fail);
+  const byPct = [...H].sort((a, b) => a.pct_all - b.pct_all);
+  const nb = H.find(r => r.group.startsWith('Новобузька'));
+  const short = r => r.group.replace(' ТГ', '').replace(/ (міська|селищна|сільська)$/, '');
+  const items = [
+    `Математика — головна проблема: з української мови поріг не подолали ${f1(TG.ukr_fail)}% (${fi(TG.ukr_fail_n)} учнів), з історії — ${f1(TG.hist_fail)}% (${fi(TG.hist_fail_n)}), з математики — ${f1(TG.math_fail)}% (${fi(TG.math_fail_n)}). Офіційно по області з усіма закладами з математики — ${f1(OFF.math_fail)}% (${fi(OFF.math_fail_n)} учнів).`,
+    `Розрив між великими містами та іншими громадами: у 4 найбільших міських громадах поріг з математики не подолали ${f1(BIG4.math_fail)}%, в інших 48 — ${f1(REST.math_fail)}%; з української мови — ${f1(BIG4.ukr_fail)}% проти ${f1(REST.ukr_fail)}%.`,
+    `Місто і село: у закладах селищ і сіл поріг з математики не подолали ${f1(S[4].math_fail)}%, у міських — ${f1(S[3].math_fail)}%.`,
+    `У ${weak.length} громадах поріг з математики не подолав кожен п’ятий випускник або більше: ${weak.slice(0, 6).map(r => `${short(r)} — ${f1(r.math_fail)}%`).join(', ')}${weak.length > 6 ? ' та ін.' : '.'}`,
+    `Найнижчий середній % виконання: ${byPct.slice(0, 5).map(short).join(', ')}; найвищий: ${byPct.slice(-5).reverse().map(short).join(', ')}.`,
+    nb ? `Високий середній результат не виключає групи ризику: у Новобузькій громаді найвищий середній % виконання (${f1(nb.pct_all)}), але поріг з математики не подолали ${f1(nb.math_fail)}% випускників.` : '',
+    `Результати трьох предметів по громадах тісно пов’язані (кореляція близько 0,8): громада, слабка з математики, майже завжди слабка і з української мови та історії — проблема системна, а не лише предметна.`,
+    `Слабші результати й у нечисленних середніх загальноосвітніх школах, НВК та гімназіях: поріг з математики там не подолали ${f1(S[6].math_fail)}% випускників, у ліцеях — ${f1(S[5].math_fail)}%.`,
+    `Обережно з малими громадами: у ${H.filter(r => r.n < 20).length} громадах менше 20 учасників, тож їхні показники можуть сильно коливатися з року в рік.`
+  ].filter(Boolean);
+  document.getElementById('find').replaceChildren(...items.map(t => el('li', {}, t)));
+})();
+
+function redraw() { drawGaps(); drawHrom(); drawTable(); }
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 120); });
+window.addEventListener('beforeprint', () => { document.querySelectorAll('section').forEach(s => s.hidden = false); redraw(); });
+window.addEventListener('afterprint', () => { const b = document.querySelector('.tabs button[aria-selected="true"]'); if (b) b.click(); });
+redraw();
+</script>
+</body>
+</html>
