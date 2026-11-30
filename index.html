@@ -15,6 +15,15 @@
   header h1{margin:0 0 8px;font-size:clamp(1.5rem,3.5vw,2.2rem)}
   header p{margin:0;opacity:.9;font-size:1.05rem}
   main{max-width:1100px;margin:-24px auto 40px;padding:0 16px}
+  .summary{position:relative;display:flex;align-items:center;gap:16px;margin-bottom:22px;padding:20px 24px;
+           background:linear-gradient(135deg,#f6b73c,#f08a24);color:#2a1a00;text-decoration:none;border-radius:14px;
+           box-shadow:0 6px 20px rgba(240,138,36,.3);transition:transform .15s,box-shadow .15s}
+  .summary:hover,.summary:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(240,138,36,.4);outline:none}
+  .s-ico{font-size:2rem}
+  .s-text{flex:1;display:flex;flex-direction:column}
+  .s-text strong{font-size:1.2rem}
+  .s-text small{font-size:.92rem;opacity:.85}
+  .s-arrow{font-size:1.6rem;font-weight:700}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
   .subject{background:var(--card);border-radius:14px;box-shadow:0 4px 18px rgba(20,40,80,.08);overflow:hidden;border-top:6px solid var(--c)}
   .subject h2{margin:0;padding:18px 20px 6px;font-size:1.3rem;color:var(--c);display:flex;align-items:center;gap:10px}
@@ -45,12 +54,20 @@
 </header>
 
 <main>
+  <a class="summary" href="nmt-2026-hromady.html">
+    <span class="s-ico">📊</span>
+    <span class="s-text">
+      <strong>Узагальнені результати НМТ-2026 по громадах</strong>
+      <small>Зведені дані з усіх предметів і районів на одній сторінці</small>
+    </span>
+    <span class="s-arrow">→</span>
+  </a>
   <div class="grid" id="grid"></div>
 </main>
 
 <footer>
   <p class="source">Дані взято та узагальнено на основі інформації з сайту:<br>
-    <a href="https://lv.testportal.gov.ua/riversnmt/indexTgUa.php" target="_blank" rel="noopener">lv.testportal.gov.ua/riversnmt/indexTgUa.php</a></p>
+    <a href="https://lv.testportal.gov.ua/riversnmt/indexTgUa.php" target="_blank" rel="noopener">lv.testportal.gov.ua/riversnmt/indexTgUa.php</a> та OpenDataNMT2026</p>
   <p>Оберіть предмет і район, щоб переглянути результати громад</p>
 </footer>
 
