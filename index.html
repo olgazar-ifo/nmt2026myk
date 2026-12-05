@@ -20,6 +20,8 @@
            box-shadow:0 6px 20px rgba(240,138,36,.3);transition:transform .15s,box-shadow .15s}
   .summary:hover,.summary:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(240,138,36,.4);outline:none}
   .s-ico{font-size:2rem}
+  .summary.schools{background:linear-gradient(135deg,#4f86f0,#1f5fd1);color:#fff;box-shadow:0 6px 20px rgba(31,95,209,.3)}
+  .summary.schools:hover,.summary.schools:focus-visible{box-shadow:0 10px 26px rgba(31,95,209,.4)}
   .s-text{flex:1;display:flex;flex-direction:column}
   .s-text strong{font-size:1.2rem}
   .s-text small{font-size:.92rem;opacity:.85}
@@ -59,6 +61,14 @@
     <span class="s-text">
       <strong>Узагальнені результати НМТ-2026 по громадах</strong>
       <small>Зведені дані з усіх предметів і районів на одній сторінці</small>
+    </span>
+    <span class="s-arrow">→</span>
+  </a>
+  <a class="summary schools" href="shkoly.html">
+    <span class="s-ico">🏫</span>
+    <span class="s-text">
+      <strong>Результати шкіл громад: НМТ-2026</strong>
+      <small>Кожна школа на тлі шкіл України — математика, українська мова, історія</small>
     </span>
     <span class="s-arrow">→</span>
   </a>
